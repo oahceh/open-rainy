@@ -2283,7 +2283,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "open-rainy-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "open-rainy-core",
@@ -2292,7 +2292,7 @@ dependencies = [
 
 [[package]]
 name = "open-rainy-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hidapi",
  "serde",
@@ -2301,7 +2301,7 @@ dependencies = [
 
 [[package]]
 name = "open-rainy-desktop"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "open-rainy-core",
  "serde",

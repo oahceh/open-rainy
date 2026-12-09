@@ -7,157 +7,86 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
-    <header class="header">
+  <div class="shell">
+    <aside class="sidebar">
       <div class="brand">
         <span class="brand-dot" id="brandDot"></span>
         <div>
-          <h1>Open Rainy</h1>
-          <span class="subtitle" data-i18n="subtitle">Rainy75 V2 开源灯光驱动</span>
+          <div class="brand-title">Open Rainy <span class="ver-tag">v0.2</span></div>
+          <div class="brand-sub" data-i18n="brandSub">Rainy75 V2 开源驱动</div>
         </div>
       </div>
-      <div class="status-strip">
+
+      <div class="conn-card" id="connCard">
         <span class="badge" id="connBadge" data-i18n="detecting">检测设备中...</span>
-        <span class="badge" id="modeBadge">-</span>
-        <span class="badge" id="profileBadge">-</span>
-        <button class="btn sm" id="powerBtn" type="button">-</button>
-        <button class="btn sm" id="langBtn" type="button">EN / 中文</button>
-        <button class="btn sm" id="refreshBtn" type="button" data-i18n="refresh">刷新</button>
-        <button class="btn sm" id="trayBtn" type="button" data-i18n="hideTray">最小化托盘</button>
+        <span class="muted-small" id="connDetail">-</span>
       </div>
-    </header>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="solid" type="button" data-i18n="tabSolid">纯色常亮</button>
-      <button class="tab-btn" data-tab="perkey" type="button" data-i18n="tabPerKey">逐键画板</button>
-      <button class="tab-btn" data-tab="dynamic" type="button" data-i18n="tabDynamic">动态灯效 (34)</button>
-    </nav>
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" data-tab="dashboard" type="button">
+          <span class="nav-ico">◈</span><span data-i18n="navDashboard">概览与配置</span>
+        </button>
+        <button class="nav-btn" data-tab="lighting" type="button">
+          <span class="nav-ico">✦</span><span data-i18n="navLighting">灯光控制</span>
+        </button>
+        <button class="nav-btn" data-tab="keymap" type="button">
+          <span class="nav-ico">⌨</span><span data-i18n="navKeymap">改键与旋钮</span>
+        </button>
+        <button class="nav-btn" data-tab="advanced" type="button">
+          <span class="nav-ico">⚡</span><span data-i18n="navAdvanced">高级键 / SOCD</span>
+        </button>
+        <button class="nav-btn" data-tab="macros" type="button">
+          <span class="nav-ico">⏺</span><span data-i18n="navMacros">宏与触发绑定</span>
+        </button>
+        <button class="nav-btn" data-tab="performance" type="button">
+          <span class="nav-ico">⚙</span><span data-i18n="navPerformance">性能与系统</span>
+        </button>
+        <button class="nav-btn" data-tab="tester" type="button">
+          <span class="nav-ico">⌖</span><span data-i18n="navTester">实时按键测试</span>
+        </button>
+      </nav>
 
-    <!-- Tab 1: Solid Color -->
-    <section class="panel" id="tab-solid">
-      <div class="solid-grid">
+      <div class="sidebar-footer">
+        <div class="side-actions">
+          <button class="btn sm" id="langBtn" type="button">EN / 中文</button>
+          <button class="btn sm" id="refreshBtn" type="button" data-i18n="refresh">刷新</button>
+        </div>
+        <button class="btn sm full" id="trayBtn" type="button" data-i18n="hideTray">最小化到托盘</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
         <div>
-          <p class="section-title" data-i18n="quickSwatches">常用纯色一键切换</p>
-          <div class="swatch-grid" id="builtinSwatches"></div>
-
-          <p class="section-title" style="margin-top:20px;" data-i18n="savedPresets">我的自定义预设</p>
-          <div class="presets-list" id="customPresets"></div>
-          <div class="note-box" data-i18n="solidNote">
-            Rainy75 V2 内置灯效均为动态模式。本工具通过全键静态 RGB 覆盖（含 Caps Lock 双灯位同步）写入板载配置，实现零闪烁、断电记忆的单色常亮。
-          </div>
+          <h1 id="pageTitle">概览与配置</h1>
+          <p class="topbar-sub" id="pageSub">板载配置切换、快捷灯光、寿命统计与 JSON 备份</p>
         </div>
-
-        <div class="color-editor">
-          <p class="section-title" data-i18n="customSolid">自定义纯色 &amp; 亮度</p>
-          <div class="color-top">
-            <div class="preview-box" id="solidPreview"></div>
-            <input type="color" id="solidPicker" value="#ffffff" />
-            <input type="text" class="hex-input" id="solidHex" value="#FFFFFF" maxlength="7" />
-          </div>
-
-          <div class="slider-row">
-            <span>R</span>
-            <input type="range" id="rRange" min="0" max="255" value="255" />
-            <span class="slider-val" id="rVal">255</span>
-          </div>
-          <div class="slider-row">
-            <span>G</span>
-            <input type="range" id="gRange" min="0" max="255" value="255" />
-            <span class="slider-val" id="gVal">255</span>
-          </div>
-          <div class="slider-row">
-            <span>B</span>
-            <input type="range" id="bRange" min="0" max="255" value="255" />
-            <span class="slider-val" id="bVal">255</span>
-          </div>
-          <div class="slider-row" style="margin-top:4px;">
-            <span data-i18n="brightness">整体亮度</span>
-            <input type="range" id="solidBriRange" min="0" max="100" value="100" />
-            <span class="slider-val" id="solidBriVal">100%</span>
-          </div>
-
-          <div class="cta-row">
-            <button class="btn primary lg" id="applySolidBtn" type="button" data-i18n="applySolid">一键应用全键纯色常亮</button>
-            <button class="btn lg" id="saveSolidPresetBtn" type="button" data-i18n="savePreset">保存为预设</button>
-          </div>
+        <div class="status-strip">
+          <span class="badge" id="profileBadge">P1</span>
+          <span class="badge" id="rateBadge">- Hz</span>
+          <span class="badge" id="modeBadge">-</span>
+          <button class="btn sm" id="powerBtn" type="button">-</button>
         </div>
-      </div>
-    </section>
+      </header>
 
-    <!-- Tab 2: Per-Key Studio -->
-    <section class="panel hidden" id="tab-perkey">
-      <div class="toolbar">
-        <div class="tool-group">
-          <button class="btn sm" data-select-group="all" type="button" data-i18n="selAll">全选</button>
-          <button class="btn sm" data-select-group="none" type="button" data-i18n="selNone">取消</button>
-          <button class="btn sm" data-select-group="invert" type="button" data-i18n="selInvert">反选</button>
-          <button class="btn sm" data-select-group="alphas" type="button" data-i18n="selAlphas">字母区</button>
-          <button class="btn sm" data-select-group="wasd" type="button">WASD</button>
-          <button class="btn sm" data-select-group="arrows" type="button" data-i18n="selArrows">方向键</button>
-          <button class="btn sm" data-select-group="fn_row" type="button" data-i18n="selFn">F区</button>
-          <button class="btn sm" data-select-group="numbers" type="button" data-i18n="selNums">数字行</button>
-          <button class="btn sm" data-select-group="nav" type="button" data-i18n="selNav">功能列</button>
-        </div>
-        <div class="tool-group">
-          <input type="color" id="pkPicker" value="#00d4ff" style="width:40px;height:34px;" />
-          <button class="btn primary sm" id="pkApplySelBtn" type="button">
-            <span data-i18n="paintSel">涂色选中</span> (<span id="pkSelCount">0</span>)
-          </button>
-          <button class="btn sm" id="pkApplyAllBtn" type="button" data-i18n="paintAll">全键涂色</button>
-          <button class="btn sm" id="pkRestoreSelBtn" type="button" data-i18n="restoreSel">选中恢复动态</button>
-          <button class="btn sm danger" id="pkClearAllBtn" type="button" data-i18n="clearAll">全部恢复动态</button>
-          <button class="btn sm" id="pkSavePresetBtn" type="button" data-i18n="saveLayoutPreset">保存配色</button>
-        </div>
-      </div>
-
-      <div class="keyboard-shell">
-        <div class="keyboard-canvas" id="kbCanvas"></div>
-      </div>
-      <div class="note-box" data-i18n="perKeyNote">
-        提示：单击或按住鼠标拖动框选键帽；右上角绿点表示「静态常亮」，灰点表示跟随「动态灯效」。
-      </div>
-    </section>
-
-    <!-- Tab 3: Dynamic Effects -->
-    <section class="panel hidden" id="tab-dynamic">
-      <div class="dyn-layout">
-        <div id="effectsContainer"></div>
-        <div class="color-editor">
-          <p class="section-title" data-i18n="dynParams">灯效参数设置</p>
-          <div class="tool-group" style="margin-bottom:6px;">
-            <button class="btn sm" id="dynColorSingleBtn" type="button" data-i18n="singleColor">单色模式</button>
-            <button class="btn sm" id="dynColorRainbowBtn" type="button" data-i18n="rainbowColor">七彩模式</button>
-            <input type="color" id="dynPicker" value="#00e676" style="width:44px;height:34px;" />
-          </div>
-          <div class="slider-row">
-            <span data-i18n="brightnessShort">亮度</span>
-            <input type="range" id="dynBriRange" min="0" max="100" value="100" />
-            <span class="slider-val" id="dynBriVal">100%</span>
-          </div>
-          <div class="slider-row">
-            <span data-i18n="speed">速度</span>
-            <input type="range" id="dynSpeedRange" min="0" max="100" value="50" />
-            <span class="slider-val" id="dynSpeedVal">50%</span>
-          </div>
-          <div class="tool-group">
-            <span style="font-size:13px;" data-i18n="directionLabel">方向：</span>
-            <button class="btn sm" id="dynDir0Btn" type="button" data-i18n="dirLeft">向左</button>
-            <button class="btn sm" id="dynDir1Btn" type="button" data-i18n="dirRight">向右</button>
-          </div>
-          <label class="chk-row">
-            <input type="checkbox" id="dynClearStaticChk" checked />
-            <span data-i18n="autoClearStatic">应用时自动清除逐键静态覆盖 (推荐)</span>
-          </label>
-          <button class="btn primary lg" id="applyDynBtn" type="button" style="margin-top:8px;" data-i18n="applyDyn">应用动态灯效</button>
-        </div>
-      </div>
-    </section>
+      <main class="content">
+        <section class="tab-panel" id="panel-dashboard"></section>
+        <section class="tab-panel hidden" id="panel-lighting"></section>
+        <section class="tab-panel hidden" id="panel-keymap"></section>
+        <section class="tab-panel hidden" id="panel-advanced"></section>
+        <section class="tab-panel hidden" id="panel-macros"></section>
+        <section class="tab-panel hidden" id="panel-performance"></section>
+        <section class="tab-panel hidden" id="panel-tester"></section>
+      </main>
+    </div>
   </div>
 
-  <div class="modal-backdrop hidden" id="nameModal">
+  <!-- Input Modal -->
+  <div class="modal-backdrop hidden" id="inputModal">
     <div class="modal-card">
-      <h3 id="modalTitle">保存预设</h3>
-      <input type="text" id="modalInput" class="modal-input" maxlength="40" />
+      <h3 id="modalTitle">输入名称</h3>
+      <p class="modal-desc hidden" id="modalDesc"></p>
+      <input type="text" id="modalInput" class="modal-input" maxlength="48" />
       <div class="modal-actions">
         <button class="btn sm" id="modalCancel" type="button" data-i18n="cancel">取消</button>
         <button class="btn primary sm" id="modalOk" type="button" data-i18n="confirm">确定</button>
@@ -165,7 +94,19 @@
     </div>
   </div>
 
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal">
+    <div class="modal-card">
+      <h3 id="confirmTitle">确认操作</h3>
+      <p class="modal-desc" id="confirmBody"></p>
+      <div class="modal-actions">
+        <button class="btn sm" id="confirmCancel" type="button" data-i18n="cancel">取消</button>
+        <button class="btn danger sm" id="confirmOk" type="button" data-i18n="confirm">确定</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

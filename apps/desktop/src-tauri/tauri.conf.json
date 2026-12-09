@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Open Rainy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "io.github.oahceh.open-rainy",
   "build": {
     "frontendDist": "../ui"
@@ -12,10 +12,10 @@
       {
         "label": "main",
         "title": "Open Rainy — Rainy75 V2",
-        "width": 1140,
-        "height": 790,
-        "minWidth": 940,
-        "minHeight": 680,
+        "width": 1220,
+        "height": 820,
+        "minWidth": 980,
+        "minHeight": 700,
         "resizable": true,
         "backgroundColor": "#0f1117"
       }

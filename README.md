@@ -1,109 +1,87 @@
-# Open Rainy
+# Open Rainy (`v0.2.0`)
 
-An open-source, lightweight, cross-platform Rust + Tauri v2 lighting controller for **WOBKEY Rainy75 V2** keyboards (USB wired & 2.4GHz wireless dongle).
+**WOBKEY Rainy75 V2 全功能原生开源驱动（Rust + Tauri v2 + HID）** — 不依赖浏览器 WebHID，彻底重制并超越官方 `WOBHub Driver 2.0`，提供桌面客户端与完整 CLI 工具。
 
-- Repository: <https://github.com/oahceh/open-rainy>
-- Releases: <https://github.com/oahceh/open-rainy/releases>
+## 核心亮点与针对官方驱动痛点的优化
 
-> **Unofficial community tool**: Not affiliated with or endorsed by WOBKEY. Built cleanly from scratch via protocol analysis, with strict safety invariants (only lighting parameters `48/49/50` are written, key scanning is always restored on cleanup, and firmware-reserved keys are never touched).
+- **一键全键纯色常亮**：官方网页驱动内置 34 种灯效均为动态动画，缺少「纯色常亮」入口。Open Rainy 直接同步写入全键 82 颗静态灯位（自动联动 Caps Lock 主/副双灯位），实现零闪烁、断电记忆的纯色背光。
+- **双模式工作流（2.4G 无线 / USB 有线）**：内置无线分包队列、防并发互斥锁、丢包重试及休眠唤醒状态检测，在 2.4G 无线状态下也能稳定配置全部参数。
+- **全功能板载控制**：
+  - **概览与配置（Profiles 1–4）**：一键切换配置（自动激活 P3/P4 额外配置槽），支持配置自定义本地别名、寿命统计（累计按键次数 / 运行小时）及 **整套配置 JSON 导入 / 导出**。
+  - **灯光工作台**：全键纯色常亮、常用颜色预设与自定义保存、交互式框选逐键画板、全部 34 种动态灯效，以及可选 7×7 点阵灯板扩展支持。
+  - **6 层全键改键 & 多功能旋钮**：完整读取与编辑 Layer 0–5 全键映射 + 旋钮（按下/顺时针/逆时针），自动锁定保护固件保留按键与 Fn 层系统组合。
+  - **一键 FPS 急停 / 高级键**：针对 FPS 玩家提供 **一键启用 A+D / W+S Snap Tap (SOCD 后按优先)**；完整支持 **MT 长短按**、**TGL 切换开关**、**SOCD 五种策略** 与 **Override 修饰键替换**（严格只读保护固件槽位 0）。
+  - **全局宏与触发绑定**：20 组全局宏槽位（含浏览器事件实时按键录制、步骤延迟微调与按/放平衡校验）+ 40 个按键触发绑定槽（单次 / 循环 / 次数等 5 种触发模式）。
+  - **性能与系统设置**：8000 / 4000 / 2000 / 1000 Hz 回报率切换、全局与单键按下/抬起消抖（ms）、一级/二级休眠时间调节（0–60 分钟 / 永不）、Win 锁与 Mac 模式、双重确认恢复出厂设置。
+  - **实时按键测试器**：零硬件写入的本地实时按键高亮与 NKRO 全键无冲诊断。
+  - **常驻系统托盘**：托盘菜单支持快速切换板载配置 P1–P4、常用纯色常亮、彩虹横流与背光开关，关闭窗口最小化到托盘。
 
----
-
-## Features / 功能特性
-
-- **One-Click Solid Color (纯色常亮)**: Rainy75 V2 firmware only ships animated built-in effects. Open Rainy writes full 82-LED static RGB overrides (automatically syncing the dual Caps Lock LEDs `45/46`) directly to onboard storage for flicker-free solid backlighting.
-- **Per-Key Studio (逐键画板)**: Interactive 81-key layout with click-and-drag multi-selection, group shortcuts (Alphas, WASD, Arrows, F-Row, Numbers, Nav), selective static painting, and selective restore to dynamic effects.
-- **All 34 Built-in Dynamic Effects (34 种动态灯效)**: Organized by category with single-color / rainbow toggle, brightness (`0–100%`), speed, direction, and auto-clear static override.
-- **Native Desktop App + System Tray (Tauri v2 桌面端)**: Tiny footprint (~5–8 MB), bilingual (中文 / English) UI, custom presets saved locally, tray icon with quick color switching and 2.4G battery tooltip.
-- **Fast CLI (`open-rainy`)**: Scriptable command-line tool with `--json` output for automation or hotkeys.
-
----
-
-## Supported Hardware / 支持设备
-
-| Model | Connection | VID : PID | HID Interface | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| Rainy75 V2 | 2.4GHz Wireless Dongle | `36B0:3071` | `FF60:0061` | Verified on hardware |
-| Rainy75 V2 | USB Wired | `36B0:3075` | `FF60:0061` | Supported (same protocol) |
-
----
-
-## Architecture / 项目结构
+## 项目结构
 
 ```text
 open-rainy/
 ├── crates/
-│   ├── open-rainy-core/     # Reusable Rust HID protocol & Rainy75Controller library
-│   └── open-rainy-cli/      # Standalone CLI binary (`open-rainy`)
+│   ├── open-rainy-core/   # HID 协议编解码、状态机、全套控制器与布局定义
+│   └── open-rainy-cli/    # 命令行工具 `open-rainy`
 └── apps/
-    └── desktop/
-        ├── src-tauri/       # Tauri v2 backend, async HID commands, system tray & presets
-        └── ui/              # Zero-bundler HTML/CSS/JS frontend (中文 / EN)
+    └── desktop/           # Tauri v2 原生桌面应用与零构建器模块化 Web UI
 ```
 
----
+## 快速构建与运行
 
-## Build from Source / 编译指南
+Windows 下在安装有 MSVC 工具链与 Rust 的环境中执行：
 
-### Prerequisites
-- Rust stable toolchain (`1.75+`)
-- **Windows**: Visual Studio C++ Build Tools + WebView2 Runtime (built into Windows 10/11)
-- **macOS**: Xcode Command Line Tools
-- **Linux**: `libudev-dev libhidapi-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf`
-
-### Run Tests & Build Release Binaries
-
-```bash
-git clone https://github.com/oahceh/open-rainy.git
-cd open-rainy
-
-# Run workspace unit tests (mocked HID transport)
+```powershell
+# 运行全部单元测试（含离线协议与本地存储测试）
 cargo test --workspace
 
-# Build release CLI & Tauri desktop app
+# 编译 Release 版本
 cargo build --release --workspace
 ```
 
-Outputs:
-- Desktop app: `target/release/open-rainy-desktop` (`.exe` on Windows)
-- CLI binary: `target/release/open-rainy` (`.exe` on Windows)
+产物位于 `target\release\`：
+- `open-rainy-desktop.exe`（图形界面桌面驱动 + 系统托盘）
+- `open-rainy.exe`（命令行工具）
 
----
+## 命令行 (`open-rainy`) 常用示例
 
-## CLI Usage / 命令行用法
+```powershell
+# 查看完整设备信息（连接/电量/配置/固件/回报率/休眠/消抖/寿命）
+open-rainy.exe info
 
-```bash
-# Check keyboard status, 2.4G battery, and active lighting mode
-open-rainy status
-open-rainy status --json
+# 一键设置全键单色常亮（支持 HEX、RGB 或中英文颜色名）
+open-rainy.exe solid "#FFE4B5" -b 100
+open-rainy.exe solid 冰蓝
 
-# Set full-keyboard solid color (hex, R,G,B, or color name)
-open-rainy solid "#FFE4B5"
-open-rainy solid 冰蓝 -b 80
+# 切换到动态灯效（1..34）或恢复
+open-rainy.exe dynamic 9 --rainbow -s 60
+open-rainy.exe clear-static
 
-# List or switch among all 34 dynamic effects
-open-rainy effects
-open-rainy dynamic 27 -c "#00FF00" -b 100
+# 切换配置 (1..4)、设置回报率与休眠时间
+open-rainy.exe profile 2
+open-rainy.exe rate 4000
+open-rainy.exe sleep --light 2 --deep 5
+open-rainy.exe debounce --press 10 --release 15 --keys W,A,S,D
+open-rainy.exe win-lock on
 
-# Clear all per-key static overrides and return to dynamic lighting
-open-rainy clear-static
+# 查看第 0 层键位与修改按键 / 一键开启 FPS SOCD
+open-rainy.exe keymap --layer 0
+open-rainy.exe remap --layer 0 --key Caps --code L-Ctrl
+open-rainy.exe socd --layer 0 --key1 A --key2 D --mode last
+open-rainy.exe advanced-list
 
-# Toggle power / brightness
-open-rainy on
-open-rainy off
-open-rainy brightness 75
+# 导出与导入 JSON 配置备份
+open-rainy.exe backup-export rainy75-backup.json
+open-rainy.exe backup-import rainy75-backup.json
 ```
 
----
+## 硬件集成测试（连接真实 Rainy75 V2 时）
 
-## Protocol Safety Invariants / 协议安全设计
-
-1. **2.4G Session & Pacing**: Checks online status (`0x65`), opens a wireless configuration session (`0x93 0x01`), queries optional battery (`0xBB`) inside the session, enforces `>=50ms` cooldown after reads/writes, and always closes with `0x93 0x00`.
-2. **Scan Restore Guard**: Pauses key scanning (`0xF7 0x00`) before `0xE3` writes and always restores scanning (`0xF7 0x01`, up to 3 attempts) even if a write fails.
-3. **Reserved Fields & Dual Caps LEDs**: Always reads Parameter `50` before modifying it so reserved byte `6` stays untouched, and always mirrors RGB and static flags between Caps Lock LEDs `45` and `46`.
-
----
+```powershell
+# 包含灯光与休眠时间无损往返验证（测试结束自动还原原始状态）
+cargo test -p open-rainy-core -- --ignored --nocapture
+```
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT
