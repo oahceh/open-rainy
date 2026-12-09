@@ -1,0 +1,16 @@
+[package]
+name = "open-rainy-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Command-line lighting utility for WOBKEY Rainy75 V2 keyboards"
+
+[[bin]]
+name = "open-rainy"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+open-rainy-core = { path = "../open-rainy-core" }
+serde_json = "1"

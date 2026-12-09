@@ -1,0 +1,12 @@
+[package]
+name = "open-rainy-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Cross-platform HID protocol and lighting driver for WOBKEY Rainy75 V2 keyboards"
+
+[dependencies]
+hidapi = "2.6"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
